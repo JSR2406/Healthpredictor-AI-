@@ -1,226 +1,40 @@
-import { useState } from "react";
-import { OnboardingSplash } from "./components/OnboardingSplash";
-import { OnboardingFeatures } from "./components/OnboardingFeatures";
-import { OnboardingPermissions } from "./components/OnboardingPermissions";
-import { SignUp } from "./components/SignUp";
-import { ProfileSetup } from "./components/ProfileSetup";
-import { Dashboard } from "./components/Dashboard";
-import { RiskReport } from "./components/RiskReport";
-import { DeviceManagement } from "./components/DeviceManagement";
-import { HealthData } from "./components/HealthData";
-import { Interventions } from "./components/Interventions";
-import { Profile } from "./components/Profile";
-import { Notifications } from "./components/Notifications";
-import { Widgets } from "./components/Widgets";
-import { WatchComplications } from "./components/WatchComplications";
-import { AppStore } from "./components/AppStore";
-import { AccessibilitySettings } from "./components/AccessibilitySettings";
-import { Button } from "./components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-
-type Screen = 
-  | "splash" 
-  | "features" 
-  | "permissions" 
-  | "signup" 
-  | "profile-setup" 
-  | "dashboard"
-  | "risk-report"
-  | "devices"
-  | "health-data"
-  | "interventions"
-  | "profile"
-  | "notifications"
-  | "widgets"
-  | "watch"
-  | "appstore"
-  | "accessibility";
-
-export default function App() {
-  const [currentScreen, setCurrentScreen] = useState<Screen>("splash");
-  const [featureStep, setFeatureStep] = useState(0);
-  const [profileStep, setProfileStep] = useState(1);
-
-  // Navigation functions
-  const handleGetStarted = () => {
-    setCurrentScreen("features");
-    setFeatureStep(0);
-  };
-
-  const handleSignIn = () => {
-    // For demo purposes, go directly to dashboard
-    setCurrentScreen("dashboard");
-  };
-
-  const handleFeatureNext = () => {
-    if (featureStep < 2) {
-      setFeatureStep(featureStep + 1);
-    } else {
-      setCurrentScreen("permissions");
-    }
-  };
-
-  const handleFeatureSkip = () => {
-    setCurrentScreen("permissions");
-  };
-
-  const handlePermissionsComplete = () => {
-    setCurrentScreen("signup");
-  };
-
-  const handleSignUpComplete = () => {
-    setCurrentScreen("profile-setup");
-    setProfileStep(1);
-  };
-
-  const handleProfileNext = () => {
-    if (profileStep === 1) {
-      setProfileStep(2);
-    } else {
-      setCurrentScreen("dashboard");
-    }
-  };
-
-  const handleProfileBack = () => {
-    if (profileStep === 2) {
-      setProfileStep(1);
-    } else {
-      setCurrentScreen("signup");
-    }
-  };
-
-  const handleProfileSkip = () => {
-    setCurrentScreen("dashboard");
-  };
-
-  // Screen selector with navigation controls
-  const renderScreen = () => {
-    switch (currentScreen) {
-      case "splash":
-        return <OnboardingSplash onGetStarted={handleGetStarted} onSignIn={handleSignIn} />;
-      case "features":
-        return (
-          <OnboardingFeatures
-            currentStep={featureStep}
-            onNext={handleFeatureNext}
-            onSkip={handleFeatureSkip}
-          />
-        );
-      case "permissions":
-        return <OnboardingPermissions onComplete={handlePermissionsComplete} />;
-      case "signup":
-        return (
-          <SignUp
-            onBack={() => setCurrentScreen("permissions")}
-            onSignIn={handleSignIn}
-            onComplete={handleSignUpComplete}
-          />
-        );
-      case "profile-setup":
-        return (
-          <ProfileSetup
-            step={profileStep}
-            onNext={handleProfileNext}
-            onBack={handleProfileBack}
-            onSkip={handleProfileSkip}
-          />
-        );
-      case "dashboard":
-        return <Dashboard />;
-      case "risk-report":
-        return <RiskReport />;
-      case "devices":
-        return <DeviceManagement />;
-      case "health-data":
-        return <HealthData />;
-      case "interventions":
-        return <Interventions />;
-      case "profile":
-        return <Profile />;
-      case "notifications":
-        return <Notifications />;
-      case "widgets":
-        return <Widgets />;
-      case "watch":
-        return <WatchComplications />;
-      case "appstore":
-        return <AppStore />;
-      case "accessibility":
-        return <AccessibilitySettings />;
-      default:
-        return <OnboardingSplash onGetStarted={handleGetStarted} onSignIn={handleSignIn} />;
-    }
-  };
-
-  return (
-    <div className="relative">
-      {/* Main Screen */}
-      <div className="max-w-md mx-auto bg-white shadow-2xl min-h-screen">
-        {renderScreen()}
-      </div>
-
-      {/* Navigation Controls (for demo purposes) */}
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white rounded-full shadow-2xl px-4 py-3 flex items-center gap-3 border-2 border-[#E0E0E0] z-50 max-w-[95vw] overflow-x-auto">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            const screens: Screen[] = ["splash", "features", "permissions", "signup", "profile-setup", "dashboard", "risk-report", "interventions", "devices", "health-data", "notifications", "profile", "widgets", "watch", "appstore", "accessibility"];
-            const currentIndex = screens.indexOf(currentScreen);
-            if (currentIndex > 0) {
-              const prevScreen = screens[currentIndex - 1];
-              setCurrentScreen(prevScreen);
-              if (prevScreen === "features") setFeatureStep(0);
-              if (prevScreen === "profile-setup") setProfileStep(1);
-            }
-          }}
-          className="h-8 w-8 p-0 flex-shrink-0"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </Button>
-
-        <div className="flex gap-2 overflow-x-auto">
-          {["Splash", "Features", "Permissions", "Sign Up", "Setup", "Dashboard", "Risks", "Actions", "Devices", "Data", "Alerts", "Profile", "Widgets", "Watch", "App Store", "A11y"].map((label, idx) => {
-            const screens: Screen[] = ["splash", "features", "permissions", "signup", "profile-setup", "dashboard", "risk-report", "interventions", "devices", "health-data", "notifications", "profile", "widgets", "watch", "appstore", "accessibility"];
-            const isActive = currentScreen === screens[idx];
-            return (
-              <button
-                key={label}
-                onClick={() => {
-                  setCurrentScreen(screens[idx]);
-                  if (screens[idx] === "features") setFeatureStep(0);
-                  if (screens[idx] === "profile-setup") setProfileStep(1);
-                }}
-                className={`text-xs px-3 py-1.5 rounded-full transition-colors whitespace-nowrap flex-shrink-0 ${
-                  isActive
-                    ? 'bg-[#2196F3] text-white'
-                    : 'bg-[#F5F5F5] text-[#757575] hover:bg-[#E0E0E0]'
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            const screens: Screen[] = ["splash", "features", "permissions", "signup", "profile-setup", "dashboard", "risk-report", "interventions", "devices", "health-data", "notifications", "profile", "widgets", "watch", "appstore", "accessibility"];
-            const currentIndex = screens.indexOf(currentScreen);
-            if (currentIndex < screens.length - 1) {
-              const nextScreen = screens[currentIndex + 1];
-              setCurrentScreen(nextScreen);
-              if (nextScreen === "features") setFeatureStep(0);
-              if (nextScreen === "profile-setup") setProfileStep(1);
-            }
-          }}
-          className="h-8 w-8 p-0 flex-shrink-0"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </Button>
-      </div>
-    </div>
-  );
+import { useState } from 'react'
+import { scenarios, reviewScenario, type Scenario } from './reviewer'
+import './reviewer.css'
+const labels: Record<Scenario,string> = {
+  fictional_complete:'Complete fictional sample',
+  fictional_stale:'Stale sample',
+  missing:'Missing evidence',
+  conflicting:'Conflicting evidence',
+}
+type Panel='overview'|'data'|'risk'|'devices'|'privacy';
+const panels: {key:Panel;label:string}[]=[
+  {key:'overview',label:'Overview'},{key:'data',label:'Data quality'},{key:'risk',label:'Prediction status'},{key:'devices',label:'Devices & alerts'},{key:'privacy',label:'Privacy'},
+]
+export default function App(){
+  const [panel,setPanel]=useState<Panel>('overview')
+  const [scenario,setScenario]=useState<Scenario>('fictional_complete')
+  const [large,setLarge]=useState(false)
+  const [contrast,setContrast]=useState(false)
+  const result=reviewScenario(scenario)
+  return <div className={['shell',large?'large':'',contrast?'contrast':''].join(' ')}>
+    <header className="brand"><div className="mark" aria-hidden="true">HP</div><div><strong>HealthPredictor AI</strong><p>Design system reviewer</p></div></header>
+    <main>
+      <section className="boundary" role="note"><strong>Hypothetical display only · No clinical predictions.</strong><p>This is not a medical device or healthcare service. No real health data, identity, treatment, diagnosis or health recommendations. All scenario values are invented, arbitrary display units.</p></section>
+      <nav aria-label="Reviewer panels">{panels.map(p=><button key={p.key} type="button" aria-current={panel===p.key?'page':undefined} onClick={()=>setPanel(p.key)}>{p.label}</button>)}</nav>
+      <div className="access"><label><input type="checkbox" checked={large} onChange={e=>setLarge(e.target.checked)}/> Larger text</label><label><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/> High contrast</label></div>
+      <section className="card">
+        <h1>{panels.find(p=>p.key===panel)?.label}</h1>
+        <label className="select-label" htmlFor="scenario">Evidence scenario</label>
+        <select id="scenario" value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>{scenarios.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select>
+        <div aria-live="polite" className="status"><strong>{result.status==='sample_only'?'Fictional display available':'Display withheld'}</strong><p>{result.reason}</p></div>
+        {panel==='overview'&&<><dl className="facts"><div><dt>Prediction status</dt><dd>Not available</dd></div><div><dt>Actual observation time</dt><dd>Unknown</dd></div><div><dt>Live devices</dt><dd>None connected</dd></div><div><dt>Clinical validation</dt><dd>Not established</dd></div></dl><button type="button" onClick={()=>setPanel('data')}>Explore evidence quality</button></>}
+        {panel==='data'&&<><h2>Illustrative signal display</h2>{result.values?<><p>Arbitrary units, not a biometric measurement or normality threshold.</p><div aria-hidden="true" className="bars">{result.values.map((v,i)=><div key={i} style={{height:v*5}}/>)}</div><table><caption>Fictional display values</caption><thead><tr><th scope="col">Sample index</th><th scope="col">Arbitrary units</th></tr></thead><tbody>{result.values.map((v,i)=><tr key={i}><th scope="row">{i+1}</th><td>{v}</td></tr>)}</tbody></table></>:<p>No sample values displayed.</p>}<button type="button" onClick={()=>setPanel('risk')}>Review prediction availability</button></>}
+        {panel==='risk'&&<><h2>No risk score or diagnosis</h2><p>No validated model, actual measurement, clinical calibration or patient context is available. The UI abstains in every scenario. It does not predict disease or offer interventions.</p></>}
+        {panel==='devices'&&<><h2>No device or alert integration</h2><p>Bluetooth, device pairing, location, health sensors, notifications, and emergency monitoring are not connected. No alerts or messages will be sent.</p></>}
+        {panel==='privacy'&&<><h2>Local reviewer only</h2><p>No sign-up, passwords, patient profile, symptoms, medical history or uploads. Only these nonpersonal scenario and display preferences remain in the current view; reload resets them. No consent or compliance certification is claimed.</p></>}
+      </section>
+      <button type="button" className="reset" onClick={()=>{setPanel('overview');setScenario('fictional_complete');setLarge(false);setContrast(false)}}>Reset reviewer</button>
+    </main>
+  </div>
 }
